@@ -1,20 +1,23 @@
-import React from 'react'
-import { useTheme, themes } from '../context/ThemeContext'
+import React, { useContext } from 'react'
+import { ThemeContext } from '../context/ThemeContext'
+import { HiOutlineSun, HiOutlineMoon } from 'react-icons/hi'
+import { motion } from 'framer-motion'
 
 const ThemeSwitcher = () => {
-  const { theme, setTheme } = useTheme()
+  const { isDark, toggleTheme } = useContext(ThemeContext)
+
   return (
-    <div className="theme-switcher" title="Switch theme color">
-      {Object.keys(themes).map(key => (
-        <button
-          key={key}
-          className={theme === key ? 'active' : ''}
-          style={{ background: themes[key].primary, color: themes[key].primary }}
-          onClick={() => setTheme(key)}
-          aria-label={`${themes[key].name} theme`}
-        />
-      ))}
-    </div>
+    <motion.button
+      initial={{ scale: 0 }}
+      animate={{ scale: 1 }}
+      whileHover={{ scale: 1.1 }}
+      whileTap={{ scale: 0.9 }}
+      onClick={toggleTheme}
+      className="fixed bottom-8 right-8 z-50 p-3 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-xl text-gray-800 dark:text-yellow-400 transition-colors duration-300"
+      aria-label="Toggle Theme"
+    >
+      {isDark ? <HiOutlineSun size={24} /> : <HiOutlineMoon size={24} />}
+    </motion.button>
   )
 }
 

@@ -1,121 +1,113 @@
-import React, { useState, useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { HiArrowDown, HiOutlineMail } from 'react-icons/hi'
-import { FiArrowDownRight } from 'react-icons/fi'
+import Hero3D from './Hero3D'
+import { FiArrowRight } from 'react-icons/fi'
 
 const Hero = () => {
-  const roles = ['Web Developer', 'WordPress Expert', 'AI Site Builder', 'API Integrator']
-  const [roleIdx, setRoleIdx] = useState(0)
-  const [text, setText] = useState('')
-  const [deleting, setDeleting] = useState(false)
+  const [isDark, setIsDark] = useState(false)
 
-  // Typewriter effect for the role
   useEffect(() => {
-    const current = roles[roleIdx]
-    const speed = deleting ? 50 : 100
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        if (mutation.attributeName === 'class') {
+          setIsDark(document.documentElement.classList.contains('dark'))
+        }
+      })
+    })
+    observer.observe(document.documentElement, { attributes: true })
+    setIsDark(document.documentElement.classList.contains('dark'))
+    return () => observer.disconnect()
+  }, [])
 
-    const t = setTimeout(() => {
-      if (!deleting && text === current) {
-        setTimeout(() => setDeleting(true), 1500)
-      } else if (deleting && text === '') {
-        setDeleting(false)
-        setRoleIdx((roleIdx + 1) % roles.length)
-      } else {
-        setText(deleting
-          ? current.slice(0, text.length - 1)
-          : current.slice(0, text.length + 1))
-      }
-    }, speed)
+  // Text container to animate from Left
+  const textContainerVariants = {
+    hidden: { opacity: 0, x: -150 }, // Left side se start
+    visible: { 
+      opacity: 1, 
+      x: 0, 
+      transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1], staggerChildren: 0.1 } 
+    }
+  }
 
-    return () => clearTimeout(t)
-  }, [text, deleting, roleIdx])
-
-  // Generate floating particles
-  const particles = Array.from({ length: 20 }, (_, i) => ({
-    id: i,
-    left: Math.random() * 100,
-    top: Math.random() * 100,
-    delay: Math.random() * 8,
-    duration: 6 + Math.random() * 6,
-  }))
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.8 } }
+  }
 
   return (
-    <section id="home" className="hero">
-      <div className="hero-grid" />
-      <div className="hero-particles">
-        {particles.map(p => (
-          <span
-            key={p.id}
-            className="particle"
-            style={{
-              left: `${p.left}%`,
-              top: `${p.top}%`,
-              animationDelay: `${p.delay}s`,
-              animationDuration: `${p.duration}s`,
-            }}
-          />
-        ))}
-      </div>
+    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[var(--bg-main)] pt-20">
+      
+      {/* 3D Object (Right side se aayega) */}
+      <Hero3D isDark={isDark} />
 
-      <div className="hero-content">
-        <motion.div
-          className="hero-greet"
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          Hello, World — I am
-        </motion.div>
+      {/* Text Content (Left side se aayega) */}
+      <motion.div 
+        variants={textContainerVariants}
+        initial="hidden"
+        animate="visible"
+        className="max-w-[1180px] w-full mx-auto px-6 relative z-10 flex flex-col items-center text-center"
+      >
+        
+        <div className="flex flex-col items-center">
+          
+          {/* Intro Label with Line Animation */}
+          <div className="mb-8 flex items-center gap-4">
+            {/* Expanding Line - Clearly visible */}
+            <motion.div 
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 1, delay: 0.8, ease: "easeInOut" }}
+              className="w-12 h-[2px] bg-[var(--accent)] origin-left"
+            />
+            <span className="text-[12px] md:text-[14px] font-mono tracking-[0.1em] uppercase text-[var(--text-sec)] font-semibold">
+              HELLO, I'M A DEVELOPER
+            </span>
+          </div>
 
-        <h1 className="hero-name">
-          <motion.span className="glitch-line"
-            initial={{ y: 100 }} animate={{ y: 0 }}
-            transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}>
-            <span className="glitch-text">MO</span>
-          </motion.span>
-          <motion.span className="glitch-line"
-            initial={{ y: 100 }} animate={{ y: 0 }}
-            transition={{ duration: 0.8, delay: 0.15, ease: [0.4, 0, 0.2, 1] }}>
-            <span className="accent">SAHIL</span>
-          </motion.span>
-        </h1>
+          {/* Main Heading - Font Weight is now Light (Thin) */}
+          <h1 className="text-[50px] leading-[1.1] md:text-[80px] lg:text-[100px] font-light tracking-[-0.03em] text-[var(--text-main)] mb-8 flex flex-col items-center">
+            <div className="overflow-hidden">
+              <motion.div variants={itemVariants}>Building Digital</motion.div>
+            </div>
+            <div className="overflow-hidden">
+              <motion.div variants={itemVariants}>Experiences That</motion.div>
+            </div>
+            <div className="overflow-hidden pb-2">
+              <motion.div variants={itemVariants}>
+                Feel <span className="text-[var(--accent)] font-medium">Different.</span>
+              </motion.div>
+            </div>
+          </h1>
 
-        <motion.div
-          className="hero-role"
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-          transition={{ delay: 0.8, duration: 0.6 }}
-        >
-          &gt; {text}<span className="blink">_</span>
-        </motion.div>
+          {/* Description */}
+          <motion.div variants={itemVariants} className="max-w-xl text-center mb-12">
+            <p className="text-[16px] md:text-[20px] font-normal text-[var(--text-main)] leading-[1.8] mb-4">
+              Frontend Developer specializing in React, modern UI engineering and interactive web experiences.
+            </p>
+            <p className="text-[14px] md:text-[16px] text-[var(--text-sec)] leading-[1.8] font-light">
+              I turn complex ideas into clean, responsive and engaging digital experiences using modern frontend technologies.
+            </p>
+          </motion.div>
 
-        <motion.p
-          className="hero-desc"
-          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1, duration: 0.6 }}
-        >
-          A dedicated Web Developer from Jabalpur with hands-on experience in WordPress,
-          SEO, AI Website Generation, and WhatsApp API integration. Building impactful
-          digital solutions, one line of code at a time.
-        </motion.p>
+          {/* CTA Buttons */}
+          <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-5">
+            <a 
+              href="#projects" 
+              className="group flex items-center justify-center gap-2 bg-[var(--accent)] text-[var(--bg-main)] px-8 py-4 rounded-full font-semibold text-sm md:text-base transition-transform duration-300 hover:scale-105"
+            >
+              Explore My Work
+              <FiArrowRight className="group-hover:translate-x-1 transition-transform duration-300" size={18} />
+            </a>
+            <a 
+              href="#contact" 
+              className="flex items-center justify-center gap-2 bg-transparent border border-[var(--border-color)] text-[var(--text-main)] px-8 py-4 rounded-full font-medium text-sm md:text-base hover:bg-[var(--text-main)]/5 transition-colors duration-300"
+            >
+              Let's Connect
+            </a>
+          </motion.div>
+        </div>
 
-        <motion.div
-          className="hero-cta"
-          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2, duration: 0.6 }}
-        >
-          <a href="#contact" className="btn btn-primary">
-            Hire Me <FiArrowDownRight />
-          </a>
-          <a href="#projects" className="btn btn-ghost">
-            View Projects
-          </a>
-        </motion.div>
-      </div>
-
-      <div className="scroll-indicator">
-        <span>Scroll</span>
-        <span className="line" />
-      </div>
+      </motion.div>
     </section>
   )
 }

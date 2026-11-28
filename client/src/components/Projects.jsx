@@ -1,64 +1,79 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import WebCard from './WebCard'
-import { FiExternalLink, FiGithub } from 'react-icons/fi'
+import { FaGithub, FaExternalLinkAlt } from 'react-icons/fa'
 
 const projects = [
   {
-    num: '01',
-    title: 'IT Department Website',
-    desc: 'A full-stack website for the IT department featuring a feedback collection form, an admin panel for review and management, and a relational database backend. Built and tested locally on XAMPP, then deployed live.',
-    stack: ['HTML', 'CSS', 'JavaScript', 'PHP', 'MySQL', 'XAMPP'],
-    live: 'https://www.it2025.itbotzjbp.in/',
-    github: 'https://github.com/mohammadsahil8946-wq/IT-Department-Website-',
+    title: "Solarising — Solar Energy Landing Page",
+    desc: "A modern, responsive landing page for a solar energy company. Features smooth scroll animations with Lenis, interactive savings visualizations, and a clean, professional UI.",
+    tech: ["React.js", "Vite", "Tailwind CSS", "Lenis", "Framer Motion"],
+    github: "https://github.com/mohammadsahil8946-wq", // Agar specific repo link ho toh yahan daal do
+    live: "https://solarising-portfolio.vercel.app/"
   },
-]
+  {
+    title: "E-Learning Platform",
+    desc: "Developing an e-learning web application for managing courses and users. Integrated AI coding agents using Gemini API and Grok API.",
+    tech: ["React.js (Vite)", "Express.js", "PostgreSQL", "Gemini API", "Grok API"],
+    github: "https://github.com/mohammadsahil8946-wq", 
+    live: "#" 
+  },
+  {
+    title: "IT Department Website",
+    desc: "Built a department website with dynamic feedback forms, an admin panel, and MySQL database integration.",
+    tech: ["HTML", "CSS", "JavaScript", "MySQL"],
+    github: "https://github.com/mohammadsahil8946-wq",
+    live: "https://www.it2025.itbotzjbp.in/"
+  }
+];
 
 const Projects = () => {
   return (
-    <section id="projects" style={{ background: 'var(--bg-2)' }}>
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-100px' }}
-        transition={{ duration: 0.6 }}
+    <section id="projects" className="py-24 px-6 max-w-7xl mx-auto relative z-10">
+      <motion.div 
+        initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+        className="text-center mb-16"
       >
-        <span className="section-tag">04 / Selected Work</span>
-        <h2 className="section-title">
-          Featured <span className="accent">Projects</span>
+        <span className="text-primary font-semibold tracking-wider uppercase text-sm">03 / My Work</span>
+        <h2 className="text-4xl md:text-5xl font-bold mt-2 text-gray-900 dark:text-white">
+          Featured <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-500">Projects</span>
         </h2>
       </motion.div>
 
-      <div className="projects-grid">
-        {projects.map((p, i) => (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {projects.map((project, index) => (
           <motion.div
-            key={p.title}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.5, delay: i * 0.1 }}
+            key={index} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.1 }}
+            className="group relative bg-white/50 dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_10px_40px_rgba(59,130,246,0.15)]"
           >
-            <WebCard className="project-card">
-              <div className="project-num">{p.num}</div>
-              <h3 className="project-title">{p.title}</h3>
-              <p className="project-desc">{p.desc}</p>
-              <div className="project-stack">
-                {p.stack.map(t => <span key={t} className="tech-tag">{t}</span>)}
-              </div>
-              <div className="project-links">
-                <a href={p.live} target="_blank" rel="noreferrer">
-                  <FiExternalLink /> Live Site
+            <div className="flex justify-end gap-4 mb-4 text-gray-500 dark:text-gray-400">
+              <a href={project.github} target="_blank" rel="noreferrer" className="hover:text-primary transition-colors">
+                <FaGithub size={22} />
+              </a>
+              {project.live !== "#" && (
+                <a href={project.live} target="_blank" rel="noreferrer" className="hover:text-primary transition-colors">
+                  <FaExternalLinkAlt size={20} />
                 </a>
-                <a href={p.github} target="_blank" rel="noreferrer">
-                  <FiGithub /> Source
-                </a>
-              </div>
-            </WebCard>
+              )}
+            </div>
+
+            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-primary transition-colors">
+              {project.title}
+            </h3>
+            <p className="text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">
+              {project.desc}
+            </p>
+
+            <div className="flex flex-wrap gap-2 mt-auto">
+              {project.tech.map((tech, i) => (
+                <span key={i} className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-primary/10 text-primary dark:bg-primary/20">
+                  {tech}
+                </span>
+              ))}
+            </div>
           </motion.div>
         ))}
       </div>
     </section>
   )
 }
-
 export default Projects
