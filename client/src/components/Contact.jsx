@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
-import axios from 'axios'
 import { HiOutlineMail, HiOutlinePhone, HiOutlineLocationMarker } from 'react-icons/hi'
 import { FaWhatsapp, FaLinkedin, FaGithub } from 'react-icons/fa'
 
@@ -17,25 +16,16 @@ const Contact = () => {
       setStatus({ type: 'error', msg: '⚠ Please fill in all fields.' })
       return
     }
+    
     setLoading(true)
     setStatus({ type: '', msg: '' })
-    try {
-      const res = await axios.post('/api/contact', form)
-      if (res.data?.success) {
-        setStatus({ type: 'success', msg: '✓ Message sent! I\'ll get back to you soon.' })
-        setForm({ name: '', email: '', message: '' })
-      } else {
-        setStatus({ type: 'error', msg: '✗ Something went wrong. Try again.' })
-      }
-    } catch (err) {
-      // Server may not be running yet — gracefully tell the user
-      setStatus({
-        type: 'error',
-        msg: '✗ Could not reach server. Make sure the Node.js backend is running on port 5000.'
-      })
-    } finally {
+
+    // ✅ Backend hata diya, ab frontend par hi success simulate kar rahe hain
+    setTimeout(() => {
+      setStatus({ type: 'success', msg: '✓ Message sent successfully! (Frontend only)' })
+      setForm({ name: '', email: '', message: '' })
       setLoading(false)
-    }
+    }, 1000) // 1 second ka fake loading
   }
 
   return (
