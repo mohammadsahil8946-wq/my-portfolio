@@ -2,7 +2,7 @@ import React from 'react'
 import { motion, MotionConfig } from 'framer-motion'
 
 const educationData = [
-  { degree: 'Bachelor of Technology (B.Tech), CSE', institution: 'Kala Niketan Polytechnic, Jabalpur', date: 'Expected 2027', label: 'CGPA', score: '7.00', percent: 70, note: 'Currently in 5th Sem' },
+  { degree: 'Bachelor of Technology (B.Tech), CSE', institution: 'Hitkarini College Of Engineering, Jabalpur', date: 'Expected 2027', label: 'CGPA', score: '7.00', percent: 70, note: 'Currently in 5th Sem' },
   { degree: 'Diploma, Information Technology', institution: 'Kala Niketan Polytechnic, Jabalpur', date: '2022 - 2025', label: 'CGPA', score: '7.25', percent: 72.5 },
   { degree: 'Higher Secondary (12th), M.P. Board', institution: 'M.P. Board', date: '2022', label: 'Score', score: '77.40%', percent: 77.4 },
   { degree: 'Secondary (10th), M.P. Board', institution: 'M.P. Board', date: '2020', label: 'Score', score: '66.80%', percent: 66.8 },
