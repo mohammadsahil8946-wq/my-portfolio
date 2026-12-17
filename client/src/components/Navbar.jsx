@@ -42,6 +42,7 @@ const Navbar = () => {
   // Scroll Behavior
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20)
+    handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
@@ -70,57 +71,71 @@ const Navbar = () => {
     return () => { document.body.style.overflow = 'unset' }
   }, [isMobileMenuOpen])
 
+  // Escape ya desktop size pe aate hi menu band
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const close = () => setIsMobileMenuOpen(false)
+    const onKey = (e) => { if (e.key === 'Escape') close() }
+    const onResize = () => { if (desktop.matches) close() }
+    window.addEventListener('keydown', onKey)
+    desktop.addEventListener('change', onResize)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      desktop.removeEventListener('change', onResize)
+    }
+  }, [])
+
+  const solid = isScrolled || isMobileMenuOpen
+
+  const vars = 'nav-theme'
+  const font = { fontFamily: "'Manrope', system-ui, sans-serif" }
+  const iconButton = 'flex h-9 w-9 items-center justify-center rounded-md border border-[var(--line)] text-[var(--text)] transition-colors hover:border-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
+
   return (
     <>
-      {/* 
-        Floating Pill Navbar 
-        Top Spacing: top-6 (24px) -> prompt asked 20-28px
-        Max Width: 1180px
-      */}
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap');
+        .nav-theme { --bg: #fafaff; --text: #17162b; --sec: #5d5c70; --line: #dcdbea; --accent: #4f46e5; }
+        .dark .nav-theme { --bg: #0a0a0a; --text: #ededea; --sec: #8f8f8b; --line: #242422; --accent: #ffd60a; }
+      `}</style>
+
       <motion.nav
         initial={{ opacity: 0, y: -16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: 'easeOut' }}
-        className="fixed top-6 inset-x-0 z-50 flex justify-center px-4 md:px-6 pointer-events-none"
+        style={font}
+        className={`fixed top-0 inset-x-0 z-50 border-b transition-[background-color,border-color] duration-300 ${vars} ${
+          solid ? 'bg-[var(--bg)] border-[var(--line)]' : 'bg-transparent border-transparent'
+        }`}
       >
-        <div
-          className={`flex items-center justify-between w-full max-w-[1180px] rounded-full pointer-events-auto transition-all duration-300
-            /* Height & Padding */
-            ${isScrolled ? 'h-[64px] px-5 md:px-7' : 'h-[72px] px-5 md:px-7'}
-            
-            /* Colors & Border & Blur */
-            bg-[var(--nav-surface)] backdrop-blur-xl border border-[var(--border-color)]
-            
-            /* Shadow */
-            ${isScrolled ? 'shadow-[0_8px_30px_rgb(0,0,0,0.08)]' : 'shadow-none'}
-          `}
-        >
-          {/* Left: Logo & Name */}
-          <a href="#home" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-8 h-8 rounded-full bg-[var(--accent)] text-[var(--bg-main)] flex items-center justify-center font-bold text-lg transition-transform duration-300 group-hover:scale-105">
+        <div className={`mx-auto flex max-w-6xl items-center justify-between border-x px-4 md:px-8 transition-all duration-300 ${
+          solid ? 'h-[60px] border-[var(--line)]' : 'h-[72px] border-transparent'
+        }`}>
+          {/* Logo */}
+          <a href="#home" className="group flex items-center gap-2.5 shrink-0">
+            <span className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--line)] text-[15px] font-semibold text-[var(--text)] transition-transform duration-300 group-hover:-rotate-6">
               S
-            </div>
-            <span className="font-semibold text-[var(--text-main)] tracking-tight text-[16px] md:text-[18px]">
-              Mo Sahil
             </span>
+            <span className="text-[15px] font-semibold tracking-tight text-[var(--text)]">Mo Sahil</span>
           </a>
 
-          {/* Center: Desktop Navigation Links */}
-          <div className="hidden md:flex items-center gap-6 lg:gap-8 font-sans">
+          {/* Desktop links */}
+          <div className="hidden lg:flex items-center gap-1">
             {navLinks.map((link) => {
               const isActive = activeSection === link.href.substring(1)
               return (
                 <a
                   key={link.name}
                   href={link.href}
-                  className={`relative text-[14px] md:text-[15px] font-medium tracking-[-0.01em] transition-colors duration-300 px-1 py-1.5 ${
-                    isActive ? 'text-[var(--text-main)]' : 'text-[var(--text-sec)] hover:text-[var(--text-main)]'
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`relative isolate rounded-md px-3.5 py-2 text-[13.5px] font-medium transition-colors ${
+                    isActive ? 'text-[var(--text)]' : 'text-[var(--sec)] hover:text-[var(--text)]'
                   }`}
                 >
                   {isActive && (
-                    <motion.div
+                    <motion.span
                       layoutId="nav-active-pill"
-                      className="absolute inset-0 bg-[var(--text-main)]/5 rounded-md -z-10"
+                      className="absolute inset-0 -z-10 rounded-md border border-[var(--line)]"
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />
                   )}
@@ -130,45 +145,34 @@ const Navbar = () => {
             })}
           </div>
 
-          {/* Right: Actions */}
-          <div className="flex items-center gap-3 md:gap-4 shrink-0">
-            {/* Theme Toggle */}
-            <button
-              onClick={toggleTheme}
-              aria-label="Toggle Theme"
-              className="p-2 rounded-full hover:bg-[var(--border-color)] transition-colors text-[var(--text-sec)] hover:text-[var(--text-main)] outline-none"
-            >
-              <motion.div
-                initial={false}
-                animate={{ rotate: isDark ? 180 : 0, scale: isDark ? 1 : 0.9 }}
-                transition={{ duration: 0.3 }}
-              >
-                {isDark ? <FiSun size={18} /> : <FiMoon size={18} />}
-              </motion.div>
+          {/* Actions */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button type="button" onClick={toggleTheme} aria-label="Toggle Theme" className={iconButton}>
+              <motion.span key={String(isDark)} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }}>
+                {isDark ? <FiSun size={16} /> : <FiMoon size={16} />}
+              </motion.span>
             </button>
 
-            {/* Let's Talk CTA */}
-            <a
-              href="#contact"
-              className="hidden md:flex items-center gap-1.5 bg-[var(--accent)] text-[var(--bg-main)] px-4 py-2 rounded-full text-[13px] font-semibold transition-transform duration-300 hover:scale-105 group"
-            >
+            <a href="#contact" className="group hidden lg:flex h-9 items-center gap-1.5 rounded-md border border-[var(--line)] px-4 text-[13px] font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)]">
               Let's Talk
-              <FiArrowRight className="group-hover:translate-x-1 transition-transform duration-300" size={14} />
+              <FiArrowRight className="transition-transform group-hover:translate-x-1" size={14} />
             </a>
 
-            {/* Mobile Menu Button */}
             <button
+              type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Toggle Menu"
-              className="md:hidden p-1.5 text-[var(--text-main)] outline-none"
+              aria-expanded={isMobileMenuOpen}
+              className={`${iconButton} lg:hidden`}
             >
-              {isMobileMenuOpen ? <FiX size={22} /> : <FiMenu size={22} />}
+              {isMobileMenuOpen ? <FiX size={18} /> : <FiMenu size={18} />}
             </button>
           </div>
         </div>
+
       </motion.nav>
 
-      {/* Mobile Menu Overlay */}
+      {/* Mobile menu */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
@@ -176,39 +180,38 @@ const Navbar = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 bg-[var(--bg-main)]/95 backdrop-blur-xl pt-28 px-6 md:hidden flex flex-col overflow-y-auto"
+            style={font}
+            data-lenis-prevent
+            className={`fixed inset-0 z-40 flex flex-col overflow-y-auto bg-[var(--bg)] px-4 pt-20 pb-8 lg:hidden ${vars}`}
           >
-            <div className="flex flex-col gap-2 font-sans">
-              {navLinks.map((link, i) => (
-                <motion.a
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.05 + 0.1 }}
-                  className="text-xl font-medium text-[var(--text-main)] py-4 border-b border-[var(--border-color)] flex justify-between items-center"
-                >
-                  {link.name}
-                </motion.a>
-              ))}
+            <div className="rounded-lg border border-[var(--line)] divide-y divide-[var(--line)]">
+              {navLinks.map((link, i) => {
+                const isActive = activeSection === link.href.substring(1)
+                return (
+                  <motion.a
+                    key={link.name}
+                    href={link.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.05 + 0.1 }}
+                    className={`flex items-center justify-between px-4 py-4 text-[16px] font-medium ${isActive ? 'text-[var(--accent)]' : 'text-[var(--text)]'}`}
+                  >
+                    {link.name}
+                    <FiArrowRight size={16} className="opacity-50" />
+                  </motion.a>
+                )
+              })}
             </div>
-            
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="mt-8 pb-8"
+
+            <a
+              href="#contact"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="mt-4 flex w-full shrink-0 items-center justify-center gap-2 rounded-md border border-[var(--line)] py-3.5 text-[15px] font-semibold text-[var(--text)]"
             >
-              <a
-                href="#contact"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex justify-center items-center gap-2 bg-[var(--accent)] text-[var(--bg-main)] px-6 py-4 rounded-full text-base font-semibold w-full"
-              >
-                Let's Talk
-                <FiArrowRight size={18} />
-              </a>
-            </motion.div>
+              Let's Talk
+              <FiArrowRight size={16} />
+            </a>
           </motion.div>
         )}
       </AnimatePresence>
