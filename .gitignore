@@ -1,4 +1,3 @@
-# client/.gitignore file ko edit karo, ye lines daalo:
 node_modules/
 dist/
 .env
